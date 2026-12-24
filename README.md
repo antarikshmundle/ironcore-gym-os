@@ -15,6 +15,18 @@ from scratch, in the spirit of
   `sqlite3`) holds the relational data; the UI is Next.js + Tailwind +
   `lucide-react`, with no component kit.
 
+## Live
+
+| | |
+|---|---|
+| **Live demo** | https://ironcore-gym-os-rho.vercel.app — sign in as `owner / ironcore-owner`, `trainer / ironcore-trainer` or `member / ironcore-member` (one-click buttons on the login page) |
+| **API (Render)** | https://ironcore-gym-os.onrender.com (docs at [`/docs`](https://ironcore-gym-os.onrender.com/docs)). The frontend reaches it through its own `/api` proxy, so the login cookie stays same-origin |
+| **GitHub** | https://github.com/antarikshmundle/ironcore-gym-os |
+
+> The API runs on Render's free tier, which sleeps when idle: the first
+> request can take about 30–50 seconds while it wakes up. If sign-in says it
+> cannot reach the API, wait a moment and try again.
+
 ## Architecture
 
 ```
