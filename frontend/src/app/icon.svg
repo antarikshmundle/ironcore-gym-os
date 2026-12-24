@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <!--
+    IronCore emblem: a lime ring around an S-wave (yin-yang) disc.
+    64-unit grid; every edge sits on whole or half units so it stays sharp
+    when scaled to 16/32/48 px. No small details: they turn to mush at 16 px.
+      ring    centre 32,32, radius 25.5, stroke 5   -> outer edge r=28
+      gap     5 units of background
+      disc    radius 17.5; the S is two half-radius arcs (8.75)
+  -->
+  <rect width="64" height="64" rx="14" fill="#09090b"/>
+  <circle cx="32" cy="32" r="25.5" fill="none" stroke="#c6ff3d" stroke-width="5"/>
+  <!-- the dark half of the disc, slightly lifted so the S reads on dark backgrounds -->
+  <circle cx="32" cy="32" r="17.5" fill="#1f2f22"/>
+  <!-- the lime half: right semicircle, then the S back up the middle -->
+  <path fill="#c6ff3d" d="M32 14.5A17.5 17.5 0 0 1 32 49.5A8.75 8.75 0 0 1 32 32A8.75 8.75 0 0 0 32 14.5Z"/>
+</svg>

@@ -1,0 +1,7 @@
+{
+  // Our own code, with the stricter checks. Next.js type-checks tsconfig.json,
+  // which also covers its generated .next/ files; those keep Next's defaults.
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noUnusedLocals": true, "incremental": false },
+  "include": ["next-env.d.ts", "src/**/*.ts", "src/**/*.tsx"]
+}

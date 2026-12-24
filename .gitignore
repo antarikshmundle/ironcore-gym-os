@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+backend/data/
+*.wal
+*.wal.rewrite
+frontend/node_modules/
+frontend/.next/
+frontend/.env.local

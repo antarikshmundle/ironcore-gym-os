@@ -1,0 +1,21 @@
+[project]
+name = "ironcore-backend"
+version = "0.1.0"
+description = "IronCore gym management: engines built from scratch on the Python standard library"
+requires-python = ">=3.10"
+
+# The engines (engine/, db/) use only the standard library. FastAPI is used
+# only by the thin HTTP layer in api/.
+dependencies = ["fastapi>=0.110", "uvicorn>=0.29"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = [
+    # Starlette's TestClient warns that it is moving off httpx; not something we can act on yet.
+    "ignore:Using .httpx. with .starlette.testclient. is deprecated",
+]
