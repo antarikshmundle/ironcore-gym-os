@@ -94,6 +94,21 @@ class SimulatedGateway:
 # --------------------------------------------------------------------------- #
 # Settings
 # --------------------------------------------------------------------------- #
+# Frontends allowed to call the API with credentials. The deployed frontend
+# normally reaches the API through its own /api proxy (same origin, no CORS
+# needed); listing it here also allows direct calls. Override with
+# IRONCORE_CORS_ORIGINS (comma-separated), which replaces this list.
+DEFAULT_CORS_ORIGINS = ("http://localhost:3000", "http://127.0.0.1:3000",
+                        "https://ironcore-gym-os-rho.vercel.app")
+
+
+def parse_origins(raw: str) -> tuple[str, ...]:
+    """'a, b/,' -> ('a', 'b'): trimmed, without trailing slashes or empties.
+    A browser's Origin header never ends in a slash, so 'https://x/' would
+    never match."""
+    return tuple(o.strip().rstrip("/") for o in raw.split(",") if o.strip())
+
+
 def _env_int(name: str, default: int) -> int:
     return int(os.environ.get(name, default))
 
@@ -116,7 +131,7 @@ class Settings:
         max_retries=4, base_delay=30.0, factor=2.0, max_delay=600.0, jitter=0.2))
     clock: Callable[[], datetime] = datetime.now  # gym-local wall time
     gateway: PaymentGateway = field(default_factory=SimulatedGateway)
-    cors_origins: tuple[str, ...] = ("http://localhost:3000", "http://127.0.0.1:3000")
+    cors_origins: tuple[str, ...] = DEFAULT_CORS_ORIGINS
     secret_key: Optional[bytes] = None            # None: read or create <data_dir>/secret.key
     session_ttl_seconds: int = 12 * 3600
     password_cost: int = SCRYPT_N                 # scrypt N; tests lower it for speed
@@ -141,8 +156,7 @@ class Settings:
             qr_ttl_seconds=_env_int("IRONCORE_QR_TTL", 30),
             floor_capacity=_env_int("IRONCORE_FLOOR_CAPACITY", 80),
             rate_limit=_env_int("IRONCORE_RATE_LIMIT", 300),
-            cors_origins=tuple(o for o in os.environ.get(
-                "IRONCORE_CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000").split(",") if o),
+            cors_origins=parse_origins(os.environ.get("IRONCORE_CORS_ORIGINS", ",".join(DEFAULT_CORS_ORIGINS))),
             secret_key=secret.encode("utf-8") if secret else None,
             session_ttl_seconds=_env_int("IRONCORE_SESSION_TTL", 12 * 3600),
             seed_demo=os.environ.get("IRONCORE_SEED_DEMO", "1") == "1",

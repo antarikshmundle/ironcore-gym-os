@@ -250,6 +250,18 @@ Scripts can use `Authorization: Bearer <token>` (the token is also in the
 login response). Cookie-authenticated requests must send `X-IronCore-CSRF: 1`
 on anything but GET.
 
+## Deployment
+
+The frontend runs on Vercel, the backend on Render. The browser only talks to
+the Vercel origin: `next.config.ts` proxies `/api/*` to the backend
+(`IRONCORE_API_ORIGIN`). The session cookie is therefore first-party and keeps
+`SameSite=Lax`, which also works in browsers that block third-party cookies.
+
+- Vercel: leave `NEXT_PUBLIC_API_URL` unset (or set it to `/api`).
+- Render: set `IRONCORE_COOKIE_SECURE=1`, `IRONCORE_SECRET_KEY`, and
+  `IRONCORE_SEED_DEMO` as appropriate. CORS already allows the Vercel origin
+  for direct calls; `IRONCORE_CORS_ORIGINS` replaces that list.
+
 ## Production notes and trade-offs
 
 - **One API process.** The event broker is embedded in the API and owns its
@@ -280,13 +292,14 @@ on anything but GET.
 | `IRONCORE_KV_URL` | *(unset: embedded)* | `kv://host:port` of an external `kv_server` daemon |
 | `IRONCORE_BILLING_RETRY_BASE` | `30` | First billing retry delay in seconds (doubles each time) |
 | `IRONCORE_COOKIE_SECURE` | `0` | `1` marks the session cookie `Secure` (set it behind HTTPS) |
-| `IRONCORE_CORS_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000` | Allowed frontend origins |
+| `IRONCORE_CORS_ORIGINS` | `http://localhost:3000,http://127.0.0.1:3000,https://ironcore-gym-os-rho.vercel.app` | Allowed frontend origins, comma-separated (replaces the default list) |
 | `IRONCORE_SESSION_TTL` | `43200` | Session lifetime in seconds |
 | `IRONCORE_RATE_LIMIT` | `300` | Requests per minute per client IP |
 | `IRONCORE_QR_TTL` | `30` | Seconds a check-in QR code stays valid |
 | `IRONCORE_DEVICE_HEARTBEAT_TTL` | `30` | Seconds without a heartbeat before a device counts as offline |
 | `IRONCORE_GATE_OPEN_MS` | `3000` | How long the gate opens on a granted biometric scan |
-| `NEXT_PUBLIC_API_URL` | page host, port 8000 | API base URL for the frontend (`frontend/.env.local`) |
+| `NEXT_PUBLIC_API_URL` | local: page host, port 8000; deployed: `/api` | API base URL for the frontend (`frontend/.env.local`). Leave unset on Vercel |
+| `IRONCORE_API_ORIGIN` | `https://ironcore-gym-os.onrender.com` | Frontend build setting: where `/api/*` is proxied (`next.config.ts`) |
 
 ## Repository layout
 

@@ -868,3 +868,30 @@ def test_demo_seed(start_app):
     assert api.get(f"/members/{member['member_id']}/workouts")["personal_bests"]
     assert api.svc.run_daily_jobs()["expiring_published"] >= 1
     assert api.svc.auth and repo.count_users(api.svc.db) == 4                   # 3 demo + the harness owner
+
+
+# --------------------------------------------------------------------------- #
+# Deployment: CORS origins
+# --------------------------------------------------------------------------- #
+def test_cors_origins_from_env(monkeypatch):
+    from api.services import DEFAULT_CORS_ORIGINS, parse_origins
+    assert "https://ironcore-gym-os-rho.vercel.app" in DEFAULT_CORS_ORIGINS
+    assert parse_origins(" https://a.example/, http://localhost:3000 ,,") == ("https://a.example", "http://localhost:3000")
+    monkeypatch.setenv("IRONCORE_CORS_ORIGINS", "https://a.example, https://b.example/")
+    assert Settings.from_env().cors_origins == ("https://a.example", "https://b.example")
+    monkeypatch.delenv("IRONCORE_CORS_ORIGINS")
+    assert Settings.from_env().cors_origins == DEFAULT_CORS_ORIGINS
+
+
+def test_cors_allows_the_deployed_frontend_with_credentials(api):
+    vercel = "https://ironcore-gym-os-rho.vercel.app"
+    pre = api.client.options("/auth/login", headers={
+        "Origin": vercel, "Access-Control-Request-Method": "POST",
+        "Access-Control-Request-Headers": "content-type,x-ironcore-csrf"})
+    assert pre.status_code == 200
+    assert pre.headers["access-control-allow-origin"] == vercel
+    assert pre.headers["access-control-allow-credentials"] == "true"
+    r = api.client.get("/health", headers={"Origin": vercel})
+    assert r.headers["access-control-allow-origin"] == vercel
+    other = api.client.get("/health", headers={"Origin": "https://evil.example"})
+    assert "access-control-allow-origin" not in other.headers

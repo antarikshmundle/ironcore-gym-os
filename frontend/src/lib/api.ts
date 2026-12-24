@@ -10,17 +10,32 @@
 
 const LEGACY_TOKEN_KEY = "ironcore.token"; // Phase 4 kept the token in localStorage
 
+/** Hosts where the API runs next to the frontend on port 8000 (local development). */
+function isLocalHost(host: string): boolean {
+  return (
+    host === "localhost" ||
+    host === "[::1]" ||
+    host.endsWith(".local") ||
+    /^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host)
+  );
+}
+
 /**
- * The API's base URL. Set NEXT_PUBLIC_API_URL to override; by default it is
- * the page's own host on port 8000. Same host matters: a SameSite=Lax cookie
- * is only sent between same-site origins, and "localhost" vs "127.0.0.1"
- * count as different sites (ports do not).
+ * The API's base URL.
+ *
+ * - NEXT_PUBLIC_API_URL, if set (absolute, or a path such as "/api").
+ * - Local development: the page's own host on port 8000. Same host matters:
+ *   a SameSite=Lax cookie is only sent between same-site origins, and
+ *   "localhost" vs "127.0.0.1" count as different sites (ports do not).
+ * - Deployed: "/api" on the frontend's own origin, which next.config.ts
+ *   proxies to the backend. The session cookie is then first-party.
  */
 export function apiUrl(): string {
   const configured = process.env.NEXT_PUBLIC_API_URL;
   if (configured) return configured.replace(/\/$/, "");
   if (typeof window === "undefined") return "http://localhost:8000";
-  return `${window.location.protocol}//${window.location.hostname}:8000`;
+  const { protocol, hostname } = window.location;
+  return isLocalHost(hostname) ? `${protocol}//${hostname}:8000` : "/api";
 }
 
 export const CSRF_HEADERS = { "X-IronCore-CSRF": "1" } as const;
